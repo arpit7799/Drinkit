@@ -116,12 +116,12 @@ def _build_default_banners(eta: StorefrontETAResponse) -> list[StorefrontBanner]
             theme_color="#0C831F",
         ),
         StorefrontBanner(
-            id="banner-prank-lab",
-            title="Drinkit Prank Labs: Novelty Gag Drops",
-            subtitle="100% parody oregano & tea-resin gag gifts for parties",
-            badge="PRANK EDITION",
-            cta_category_slug="parody-novelty-lab",
-            theme_color="#6D28D9",
+            id="banner-hangover-ice",
+            title="Hangover Relief & Crystal Ice Bags",
+            subtitle="PartySmart, ORS electrolytes, 2kg ice bags & chilled mixers",
+            badge="PARTY RECOVERY",
+            cta_category_slug="hangover-recovery",
+            theme_color="#0284C7",
         ),
         StorefrontBanner(
             id="banner-vip-club",
@@ -218,48 +218,44 @@ async def get_storefront_home(
             )
         )
 
-    parody_cards = [c for c in cards if c.is_parody]
-    adult_cards = [
+    whisky_cards = [c for c in cards if c.regulated_class == RegulatedClass.ALCOHOL.value]
+    smokes_cards = [
         c
         for c in cards
-        if not c.is_parody
-        and c.regulated_class
+        if c.regulated_class
         in {
-            RegulatedClass.ALCOHOL.value,
             RegulatedClass.CIGARETTES.value,
             RegulatedClass.CIGARS.value,
             RegulatedClass.TOBACCO.value,
         }
     ]
-    mixer_cards = [
-        c for c in cards if not c.is_parody and c.regulated_class == RegulatedClass.STANDARD.value
-    ]
+    mixer_cards = [c for c in cards if c.regulated_class == RegulatedClass.STANDARD.value]
 
     sections: list[StorefrontSection] = []
-    if adult_cards:
+    if whisky_cards:
         sections.append(
             StorefrontSection(
-                key="chilled_drinks_and_smokes",
-                title="Chilled Drinks, Cigarettes & Cigars",
-                subtitle="18+/21+ verified instant delivery",
-                items=adult_cards,
+                key="whisky_and_daru",
+                title="Whisky, Daru & Chilled Spirits",
+                subtitle="21+ KYC verified Scotch, Single Malts, Bourbon & Desi Classics",
+                items=whisky_cards,
             )
         )
-    if parody_cards:
+    if smokes_cards:
         sections.append(
             StorefrontSection(
-                key="parody_prank_lab",
-                title="Prank Novelty Lab (100% Parody)",
-                subtitle="Hilarious gag items for house parties",
-                items=parody_cards,
+                key="smokes_and_cigars",
+                title="Cigarettes, Cigars & Rolling",
+                subtitle="18+ classic packs, Cuban cigars & rolling essentials",
+                items=smokes_cards,
             )
         )
     if mixer_cards:
         sections.append(
             StorefrontSection(
-                key="mixers_and_ice",
-                title="Mixers, Tonics & Party Ice",
-                subtitle="Complete the bar setup in minutes",
+                key="hangover_ice_and_mixers",
+                title="Hangover Relief, Ice Bags & Mixers",
+                subtitle="PartySmart, ORS shots, 2kg ice bags, tonic & chakhna",
                 items=mixer_cards,
             )
         )

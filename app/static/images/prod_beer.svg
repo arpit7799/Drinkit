@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <rect width="240" height="240" fill="#fff"/>
+  <rect x="68" y="34" width="26" height="50" rx="6" fill="#15803d"/>
+  <rect x="58" y="74" width="46" height="122" rx="12" fill="#16a34a"/>
+  <rect x="146" y="34" width="26" height="50" rx="6" fill="#ca8a04"/>
+  <rect x="136" y="74" width="46" height="122" rx="12" fill="#eab308"/>
+  <rect x="64" y="106" width="34" height="44" rx="4" fill="#fff"/>
+  <rect x="142" y="106" width="34" height="44" rx="4" fill="#fff"/>
+  <text x="81" y="132" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="9" fill="#14532d">BREW</text>
+  <text x="159" y="132" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="9" fill="#713f12">LAGER</text>
+</svg>

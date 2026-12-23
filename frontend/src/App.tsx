@@ -190,9 +190,11 @@ export function App() {
                         className="see-all"
                         onClick={() =>
                           openCategoryInNewTab(
-                            sec.key === "parody_prank_lab"
-                              ? "parody-novelty-lab"
-                              : "spirits-whiskey"
+                            sec.key === "smokes_and_cigars"
+                              ? "cigarettes-smokes"
+                              : sec.key === "hangover_ice_and_mixers"
+                                ? "hangover-recovery"
+                                : "spirits-whiskey"
                           )
                         }
                       >

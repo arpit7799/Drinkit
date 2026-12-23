@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <rect width="240" height="240" fill="#fff"/>
+  <path d="M60 64 L180 64 L190 190 Q120 206 50 190 Z" fill="#e0f7fa" stroke="#06b6d4" stroke-width="3"/>
+  <rect x="86" y="40" width="68" height="24" rx="6" fill="#0891b2"/>
+  <rect x="74" y="102" width="36" height="36" rx="6" fill="#fff" stroke="#22d3ee" stroke-width="2" transform="rotate(-10 92 120)"/>
+  <rect x="118" y="96" width="38" height="38" rx="6" fill="#fff" stroke="#22d3ee" stroke-width="2" transform="rotate(12 137 115)"/>
+  <rect x="94" y="138" width="40" height="36" rx="6" fill="#fff" stroke="#22d3ee" stroke-width="2" transform="rotate(5 114 156)"/>
+  <text x="120" y="84" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="12" fill="#0e7490">PARTY ICE 2KG</text>
+</svg>

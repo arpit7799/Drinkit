@@ -15,7 +15,7 @@ export function HeroAndPromos({ onSelectCategory }: HeroAndPromosProps) {
         <div className="hero-content">
           <h1>Stock up on party essentials</h1>
           <p>
-            Get chilled spirits, smokes, cigars, mixers &amp; prank novelty drops in minutes
+            Get chilled whisky, daru, cigarettes, cigars, hangover relief &amp; ice bags in minutes
           </p>
           <button
             className="hero-cta"
@@ -33,8 +33,8 @@ export function HeroAndPromos({ onSelectCategory }: HeroAndPromosProps) {
           onClick={() => onSelectCategory("spirits-whiskey")}
         >
           <div>
-            <h3>Spirits at your doorstep!</h3>
-            <p>21+ KYC verified chilled whiskey &amp; single malts</p>
+            <h3>Whisky &amp; Daru at your door!</h3>
+            <p>21+ chilled Scotch, Single Malts, Bourbon &amp; Rum</p>
             <button
               className="promo-cta"
               style={{ background: "#fff", color: "#111" }}
@@ -45,7 +45,7 @@ export function HeroAndPromos({ onSelectCategory }: HeroAndPromosProps) {
           <img
             className="promo-img"
             src="/static/images/prod_whiskey.jpg"
-            alt="Whiskey"
+            alt="Whisky"
           />
         </div>
 
@@ -55,8 +55,8 @@ export function HeroAndPromos({ onSelectCategory }: HeroAndPromosProps) {
           onClick={() => onSelectCategory("cigarettes-smokes")}
         >
           <div>
-            <h3>Smokes, Cigars &amp; Rolling</h3>
-            <p>18+ classic packs, Cuban cigars &amp; papers</p>
+            <h3>Cigarettes, Cigars &amp; Rolling</h3>
+            <p>18+ classic packs, Cuban cigars &amp; rolling papers</p>
             <button
               className="promo-cta"
               style={{ background: "#1f2937", color: "#fff" }}
@@ -74,11 +74,11 @@ export function HeroAndPromos({ onSelectCategory }: HeroAndPromosProps) {
         <div
           className="promo-card"
           style={{ background: "#c5d8e8", color: "#1c1c1c" }}
-          onClick={() => onSelectCategory("parody-novelty-lab")}
+          onClick={() => onSelectCategory("hangover-recovery")}
         >
           <div>
-            <h3>Prank Novelty Lab (18+)</h3>
-            <p>100% parody oregano &amp; Assam tea gag tins</p>
+            <h3>Hangover Relief &amp; Ice Bags</h3>
+            <p>PartySmart, ORS shots, 2kg ice bags &amp; mixers</p>
             <button
               className="promo-cta"
               style={{ background: "#1f2937", color: "#fff" }}
@@ -88,8 +88,8 @@ export function HeroAndPromos({ onSelectCategory }: HeroAndPromosProps) {
           </div>
           <img
             className="promo-img"
-            src="/static/images/prod_prank_ganja.svg"
-            alt="Prank Lab"
+            src="/static/images/prod_hangover.svg"
+            alt="Hangover Relief"
           />
         </div>
       </section>
