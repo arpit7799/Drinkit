@@ -72,4 +72,8 @@ async def test_admin_control_tower_and_storefront_ui(
 
     r_ui = await admin_client.get("/storefront")
     assert r_ui.status_code == 200
-    assert "21+ Adult &amp; Prank Storefront" in r_ui.text
+    assert "Drinkit — Everything delivered in minutes" in r_ui.text
+    assert "hero_banner.jpg" in r_ui.text
+
+    r_img = await admin_client.get("/static/images/hero_banner.jpg")
+    assert r_img.status_code == 200

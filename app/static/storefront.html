@@ -3,162 +3,683 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Drinkit — 10-Min Adult & Prank Drop</title>
+  <title>Drinkit — Everything delivered in minutes</title>
   <style>
     :root {
       --blink-yellow: #f8cb46;
       --blink-green: #0c831f;
-      --bg: #f7f7f9;
-      --card: #ffffff;
+      --blink-green-light: #f7fff9;
+      --bg: #ffffff;
+      --surface: #f8f8f8;
+      --border: #eeeeee;
       --text: #1c1c1c;
-      --muted: #6b7280;
+      --muted: #666666;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Okra", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: #fff; border-bottom: 1px solid #e5e7eb;
-      padding: 12px 24px; display: flex; align-items: center; gap: 20px; justify-content: space-between;
+    button { font-family: inherit; }
+
+    /* Top Sticky Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 30;
+      height: 86px; background: #fff; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; gap: 24px;
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .logo { font-weight: 900; font-size: 24px; color: var(--blink-green); letter-spacing: -0.5px; }
-    .logo span { color: var(--blink-yellow); background: #111; padding: 2px 6px; border-radius: 6px; }
-    .eta-pill {
-      background: #ecfdf5; border: 1px solid #a7f3d0; color: var(--blink-green);
-      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    .nav-left { display: flex; align-items: center; gap: 28px; flex-shrink: 0; }
+    .logo {
+      font-size: 32px; font-weight: 900; letter-spacing: -1.5px; cursor: pointer;
+      user-select: none; text-decoration: none; line-height: 1;
     }
-    .search-box { flex: 1; max-width: 480px; }
-    .search-box input {
-      width: 100%; padding: 10px 14px; border-radius: 10px;
-      border: 1px solid #d1d5db; background: #f9fafb; font-size: 14px;
+    .logo .y { color: var(--blink-yellow); }
+    .logo .g { color: var(--blink-green); }
+    .nav-divider { width: 1px; height: 42px; background: var(--border); }
+    .location-btn {
+      background: none; border: none; text-align: left; cursor: pointer; padding: 4px 6px;
+      border-radius: 8px;
     }
+    .location-btn:hover { background: var(--surface); }
+    .loc-eta { font-size: 18px; font-weight: 800; color: #000; line-height: 1.2; }
+    .loc-addr { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .search-wrap {
+      flex: 1; max-width: 620px; position: relative;
+      display: flex; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; height: 46px; padding: 0 14px; gap: 10px;
+    }
+    .search-wrap svg { flex-shrink: 0; color: #1c1c1c; }
+    .search-wrap input {
+      border: none; background: transparent; width: 100%; height: 100%;
+      font-size: 14px; outline: none; color: var(--text);
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+    .login-btn {
+      background: none; border: none; font-size: 17px; font-weight: 500;
+      color: #363636; cursor: pointer; padding: 8px 12px; border-radius: 8px;
+    }
+    .login-btn:hover { background: var(--surface); }
     .cart-btn {
-      background: var(--blink-green); color: #fff; border: none;
-      padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      height: 52px; padding: 0 18px; border-radius: 8px; border: none;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      background: #e5e7eb; color: #9ca3af; transition: background 0.15s;
     }
-    main { max-width: 1200px; margin: 0 auto; padding: 20px; }
-    .banners { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .banner {
-      border-radius: 16px; padding: 18px; color: #fff;
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 120px;
+    .cart-btn.active { background: var(--blink-green); color: #ffffff; }
+
+    /* Container */
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px 24px 64px; }
+
+    /* Hero Banner */
+    .hero-banner {
+      position: relative; border-radius: 20px; overflow: hidden;
+      min-height: 235px; display: flex; align-items: center;
+      background: linear-gradient(90deg, #1f8b37 0%, #2d9536 48%, #4ea832 100%);
+      margin-bottom: 18px;
     }
-    .badge {
-      display: inline-block; background: rgba(255,255,255,0.22);
-      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; width: fit-content;
+    .hero-banner img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      object-position: right center; pointer-events: none;
     }
-    .section-title { font-size: 20px; font-weight: 800; margin: 22px 0 4px; }
-    .section-sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-    .card {
-      background: var(--card); border: 1px solid #e5e7eb; border-radius: 14px;
-      padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+    .hero-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(24,126,45,0.96) 0%, rgba(31,139,55,0.85) 42%, rgba(31,139,55,0) 68%);
     }
-    .tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; width: fit-content; margin-bottom: 6px; }
-    .tag-prank { background: #ede9fe; color: #6d28d9; }
-    .tag-age { background: #fef3c7; color: #b45309; }
-    .card h4 { margin: 4px 0; font-size: 15px; }
-    .card .meta { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-    .disclaimer { font-size: 11px; color: #6d28d9; background: #f5f3ff; padding: 6px; border-radius: 6px; margin-bottom: 8px; }
-    .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
-    .price { font-weight: 800; font-size: 15px; }
+    .hero-content { position: relative; z-index: 2; padding: 28px 36px; max-width: 540px; color: #fff; }
+    .hero-content h1 { margin: 0 0 8px; font-size: 36px; font-weight: 800; line-height: 1.12; letter-spacing: -0.5px; }
+    .hero-content p { margin: 0 0 18px; font-size: 17px; opacity: 0.95; line-height: 1.35; }
+    .hero-cta {
+      background: #fff; color: #1c1c1c; border: none; padding: 10px 20px;
+      border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+
+    /* 3 Promo Cards */
+    .promo-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+      margin-bottom: 26px;
+    }
+    .promo-card {
+      border-radius: 16px; padding: 22px; min-height: 175px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: relative; overflow: hidden; cursor: pointer;
+    }
+    .promo-card h3 { margin: 0 0 6px; font-size: 21px; font-weight: 800; line-height: 1.18; }
+    .promo-card p { margin: 0 0 16px; font-size: 13px; opacity: 0.9; max-width: 175px; }
+    .promo-cta {
+      border: none; padding: 8px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .promo-img { width: 112px; height: 112px; object-fit: contain; border-radius: 12px; background: rgba(255,255,255,0.85); padding: 6px; }
+
+    /* 10-Column Category Tile Grid */
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 12px 10px;
+      margin-bottom: 32px;
+    }
+    .cat-tile {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      cursor: pointer; background: none; border: none; padding: 0;
+    }
+    .cat-tile-box {
+      width: 100%; aspect-ratio: 1 / 1.05; background: #f2f5f9;
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      padding: 10px; margin-bottom: 8px; overflow: hidden; transition: transform 0.15s;
+    }
+    .cat-tile:hover .cat-tile-box { transform: translateY(-2px); }
+    .cat-tile-box img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+    .cat-tile span { font-size: 12.5px; font-weight: 600; color: #1c1c1c; line-height: 1.25; }
+
+    /* Section Headers & Product Grid */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 26px 0 14px;
+    }
+    .section-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    .see-all {
+      background: none; border: none; color: var(--blink-green);
+      font-size: 17px; font-weight: 700; cursor: pointer;
+    }
+
+    .product-row {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;
+    }
+    .product-card {
+      background: #fff; border: 1px solid #e8e8e8; border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .prod-img-wrap {
+      height: 136px; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 8px; position: relative;
+    }
+    .prod-img-wrap img { max-height: 124px; max-width: 100%; object-fit: contain; }
+    .prank-ribbon {
+      position: absolute; top: 0; left: 0;
+      background: #ede9fe; color: #6d28d9; font-size: 9px; font-weight: 800;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .age-ribbon {
+      position: absolute; top: 0; right: 0;
+      background: #fef3c7; color: #b45309; font-size: 9px; font-weight: 800;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .eta-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #f8f8f8; border-radius: 4px; padding: 2px 6px;
+      font-size: 9.5px; font-weight: 800; color: #363636; width: fit-content; margin-bottom: 6px;
+    }
+    .prod-title {
+      font-size: 13px; font-weight: 600; color: #1f1f1f; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-height: 34px; margin-bottom: 4px;
+    }
+    .prod-unit { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .prod-foot { display: flex; align-items: center; justify-content: space-between; }
+    .prod-price { font-size: 13.5px; font-weight: 700; color: #1c1c1c; }
     .add-btn {
-      border: 1px solid var(--blink-green); color: var(--blink-green); background: #f0fdf4;
-      padding: 6px 14px; border-radius: 8px; font-weight: 700; cursor: pointer;
+      min-width: 66px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--blink-green); background: var(--blink-green-light);
+      color: var(--blink-green); font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-      display: flex; align-items: center; justify-content: center; z-index: 50;
+    .stepper {
+      display: inline-flex; align-items: center; justify-content: space-between;
+      min-width: 66px; height: 32px; border-radius: 6px;
+      background: var(--blink-green); color: #fff; font-weight: 800; font-size: 13px; padding: 0 4px;
     }
-    .modal {
-      background: #fff; border-radius: 18px; padding: 26px; max-width: 440px; text-align: center;
+    .stepper button {
+      background: none; border: none; color: #fff; font-weight: 800; font-size: 15px;
+      cursor: pointer; padding: 0 6px;
     }
-    .modal button {
-      background: var(--blink-green); color: #fff; border: none;
-      padding: 12px 22px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 12px;
+
+    /* Category Split View (Screenshot 3) */
+    .split-view {
+      display: none; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; background: #fff; margin-top: 8px;
+    }
+    .split-view.active { display: grid; grid-template-columns: 102px 1fr; min-height: 680px; }
+    .split-sidebar { border-right: 1px solid var(--border); background: #fff; }
+    .side-cat {
+      width: 100%; background: none; border: none; border-bottom: 1px solid #f4f4f4;
+      padding: 12px 6px; display: flex; flex-direction: column; align-items: center;
+      gap: 6px; cursor: pointer; text-align: center; border-left: 4px solid transparent;
+    }
+    .side-cat.active { background: var(--blink-green-light); border-left-color: var(--blink-green); }
+    .side-cat img { width: 46px; height: 46px; object-fit: contain; border-radius: 8px; }
+    .side-cat span { font-size: 11px; font-weight: 600; color: #363636; line-height: 1.2; }
+    .split-main { padding: 18px 20px; background: #f9fafb; }
+    .split-main-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    /* Native Modal Dialogs (Login + Location) */
+    dialog {
+      border: none; border-radius: 16px; padding: 0; width: min(420px, 92vw);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.28); overflow: visible;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.58); }
+    .login-modal-body { padding: 26px 32px 24px; text-align: center; position: relative; }
+    .modal-back {
+      position: absolute; top: 18px; left: 18px; background: none; border: none;
+      font-size: 20px; cursor: pointer; color: #1c1c1c;
+    }
+    .blink-app-badge {
+      width: 60px; height: 60px; border-radius: 14px; background: var(--blink-yellow);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; letter-spacing: -0.5px; margin-bottom: 14px;
+    }
+    .phone-input-wrap {
+      display: flex; align-items: center; border: 1px solid #d1d5db; border-radius: 10px;
+      height: 48px; padding: 0 14px; gap: 10px; margin: 18px 0 14px;
+    }
+    .phone-input-wrap span { font-weight: 700; font-size: 14px; }
+    .phone-input-wrap input { border: none; outline: none; flex: 1; font-size: 15px; }
+    .continue-btn {
+      width: 100%; height: 48px; border-radius: 10px; border: none;
+      background: var(--blink-green); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Slide-over Cart Drawer */
+    dialog.cart-drawer {
+      margin: 0 0 0 auto; height: 100svh; max-height: none; width: min(400px, 95vw);
+      border-radius: 0; padding: 0; display: none; flex-direction: column;
+    }
+    dialog.cart-drawer[open] { display: flex; }
+    .drawer-head {
+      padding: 16px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 17px;
+    }
+    .drawer-eta {
+      background: #f0fdf4; color: var(--blink-green); padding: 10px 18px;
+      font-size: 13px; font-weight: 800; border-bottom: 1px solid #dcfce7;
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 18px; background: #f4f6fb; }
+    .drawer-card {
+      background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      border: 1px solid #eceff5;
+    }
+    .bill-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: #4b5563; }
+    .bill-row.total { font-weight: 800; font-size: 15px; color: #111; border-top: 1px solid #eee; padding-top: 8px; margin-top: 8px; }
+    .nudge-box {
+      background: #fefce8; border: 1px solid #fde047; color: #854d0e;
+      border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
+    }
+    .drawer-foot { padding: 14px 18px; background: #fff; border-top: 1px solid var(--border); }
+
+    @media (max-width: 1024px) {
+      .promo-row { grid-template-columns: 1fr; }
+      .cat-grid { grid-template-columns: repeat(5, 1fr); }
+      .product-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .navbar { padding: 0 12px; gap: 10px; }
+      .nav-divider, .loc-addr { display: none; }
+      .product-row { grid-template-columns: repeat(2, 1fr); }
+      .split-view.active { grid-template-columns: 78px 1fr; }
     }
   </style>
 </head>
 <body>
-  <div id="ageGate" class="modal-backdrop">
-    <div class="modal">
-      <h2>21+ Adult &amp; Prank Storefront</h2>
-      <p style="color:#4b5563;font-size:14px;">
-        Drinkit is a Blinkit-style quick-commerce demo featuring age-restricted adult categories and clearly labeled <strong>100% Parody / Prank</strong> novelty items.
-      </p>
-      <button onclick="document.getElementById('ageGate').style.display='none'">
-        I am 21+ &amp; Understand This Is a Prank Demo
+  <!-- Sticky Blinkit Navbar -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a class="logo" onclick="showHomeView()"><span class="y">drink</span><span class="g">it</span></a>
+      <div class="nav-divider"></div>
+      <button class="location-btn" onclick="openModal('locationDialog')">
+        <div class="loc-eta" id="navEta">Delivery in 12 minutes</div>
+        <div class="loc-addr" id="navAddr">Mumbai Central, 400001 ▾</div>
       </button>
     </div>
-  </div>
 
-  <header>
-    <div class="brand">
-      <div class="logo">drink<span>it</span></div>
-      <div id="etaPill" class="eta-pill">Checking 10-min ETA...</div>
+    <div class="search-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input id="searchInput" type="text" placeholder='Search "whiskey", "cigars", "oregano"...' oninput="handleSearch(this.value)" />
     </div>
-    <div class="search-box">
-      <input id="postalInput" type="text" value="400001" placeholder="Enter postal code (e.g. 400001)" onchange="loadStorefront()" />
+
+    <div class="nav-right">
+      <button id="loginNavBtn" class="login-btn" onclick="openModal('loginDialog')">Login</button>
+      <button id="cartNavBtn" class="cart-btn" onclick="openCartDrawer()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span id="cartNavLabel">My Cart</span>
+      </button>
     </div>
-    <button id="cartBtn" class="cart-btn" onclick="alert(cartSummaryText)">Cart (0) • ₹0</button>
   </header>
 
-  <main>
-    <div id="banners" class="banners"></div>
-    <div id="sections"></div>
+  <main class="container">
+    <!-- Home View (Screenshot 1) -->
+    <div id="homeView">
+      <section class="hero-banner">
+        <img src="/static/images/hero_banner.jpg" alt="Chilled spirits, mixers, and party snacks" fetchpriority="high" />
+        <div class="hero-scrim"></div>
+        <div class="hero-content">
+          <h1>Stock up on party essentials</h1>
+          <p>Get chilled spirits, smokes, cigars, mixers &amp; prank novelty drops in minutes</p>
+          <button class="hero-cta" onclick="openCategorySplit('spirits-whiskey')">Shop Now</button>
+        </div>
+      </section>
+
+      <section class="promo-row">
+        <div class="promo-card" style="background:#00a896; color:#fff;" onclick="openCategorySplit('spirits-whiskey')">
+          <div>
+            <h3>Spirits at your doorstep!</h3>
+            <p>21+ KYC verified chilled whiskey &amp; single malts</p>
+            <button class="promo-cta" style="background:#fff;color:#111;">Order Now</button>
+          </div>
+          <img class="promo-img" src="/static/images/prod_whiskey.jpg" alt="Whiskey" />
+        </div>
+
+        <div class="promo-card" style="background:#ffc629; color:#1c1c1c;" onclick="openCategorySplit('cigarettes-smokes')">
+          <div>
+            <h3>Smokes, Cigars &amp; Rolling</h3>
+            <p>18+ classic packs, Cuban cigars &amp; papers</p>
+            <button class="promo-cta" style="background:#1f2937;color:#fff;">Order Now</button>
+          </div>
+          <img class="promo-img" src="/static/images/prod_cigar.jpg" alt="Cigars" />
+        </div>
+
+        <div class="promo-card" style="background:#c5d8e8; color:#1c1c1c;" onclick="openCategorySplit('parody-novelty-lab')">
+          <div>
+            <h3>Prank Novelty Lab (18+)</h3>
+            <p>100% parody oregano &amp; Assam tea gag tins</p>
+            <button class="promo-cta" style="background:#1f2937;color:#fff;">Order Now</button>
+          </div>
+          <img class="promo-img" src="/static/images/prod_prank_ganja.svg" alt="Prank Lab" />
+        </div>
+      </section>
+
+      <section id="categoryTiles" class="cat-grid"></section>
+      <section id="homeSections"></section>
+    </div>
+
+    <!-- Category Split View (Screenshot 3) -->
+    <div id="splitView" class="split-view">
+      <aside id="splitSidebar" class="split-sidebar"></aside>
+      <section class="split-main">
+        <div class="split-main-head">
+          <h2 id="splitTitle" style="margin:0;font-size:18px;font-weight:800;">Category</h2>
+          <button class="see-all" style="font-size:14px;" onclick="showHomeView()">← Back to Home</button>
+        </div>
+        <div id="splitGrid" class="product-row"></div>
+      </section>
+    </div>
   </main>
 
-  <script>
-    let cartSubtotal = 0;
-    let cartCount = 0;
-    let cartSummaryText = "Cart is empty";
+  <!-- Login / Age-Gate Modal (Screenshot 2) -->
+  <dialog id="loginDialog" closedby="any" aria-labelledby="loginTitle">
+    <div class="login-modal-body">
+      <button class="modal-back" aria-label="Close login" onclick="closeModal('loginDialog')">←</button>
+      <div class="blink-app-badge"><span style="color:#111;">drink</span><span style="color:#0c831f;">it</span></div>
+      <h2 id="loginTitle" style="margin:0 0 4px;font-size:22px;font-weight:800;">India's last minute app</h2>
+      <p style="margin:0;font-size:14px;color:#4b5563;">Log in or Sign up (21+ Prank Demo)</p>
+      <div class="phone-input-wrap">
+        <span>+91</span>
+        <input id="phoneInput" type="tel" maxlength="10" placeholder="Enter mobile number" />
+      </div>
+      <button class="continue-btn" onclick="completeDemoLogin()">Continue &amp; Verify 21+</button>
+      <p style="font-size:11px;color:#6b7280;margin-top:14px;">
+        By continuing, you confirm you are 21+ and acknowledge this is a Blinkit-style prank/parody demo.
+      </p>
+    </div>
+  </dialog>
 
-    async function addToCart(priceMinor, name) {
-      cartCount += 1;
-      cartSubtotal += (priceMinor || 0);
-      const postal = document.getElementById("postalInput").value || "400001";
-      const res = await fetch(`/api/v1/catalog/fees/quote?subtotal_minor=${cartSubtotal}&postal_code=${encodeURIComponent(postal)}`);
-      const quote = await res.json();
-      const totalInr = ((cartSubtotal + quote.total_fees_minor) / 100).toFixed(0);
-      document.getElementById("cartBtn").textContent = `Cart (${cartCount}) • ₹${totalInr}`;
-      cartSummaryText = `Added ${name}\nSubtotal: ₹${(cartSubtotal/100).toFixed(0)}\nFees: ₹${(quote.total_fees_minor/100).toFixed(0)}\n${quote.nudge_message || ""}`;
+  <!-- Location Picker Dialog -->
+  <dialog id="locationDialog" closedby="any" aria-labelledby="locTitle">
+    <div class="login-modal-body" style="text-align:left;">
+      <button class="modal-back" style="left:auto;right:18px;" aria-label="Close" onclick="closeModal('locationDialog')">✕</button>
+      <h3 id="locTitle" style="margin:0 0 12px;">Change Location</h3>
+      <p style="font-size:13px;color:#666;margin:0 0 12px;">Select a serviceable dark-store postal code:</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="add-btn" style="padding:0 12px;" onclick="setPostal('400001')">400001 (Mumbai Central)</button>
+        <button class="add-btn" style="padding:0 12px;" onclick="setPostal('400050')">400050 (Bandra)</button>
+      </div>
+      <div class="phone-input-wrap" style="margin:8px 0;">
+        <input id="customPostalInput" type="text" placeholder="Enter postal code" value="400001" />
+      </div>
+      <button class="continue-btn" onclick="setPostal(document.getElementById('customPostalInput').value)">Update Delivery Location</button>
+    </div>
+  </dialog>
+
+  <!-- Slide-Over Cart Drawer -->
+  <dialog id="cartDrawer" class="cart-drawer" closedby="any" aria-label="My Cart">
+    <div class="drawer-head">
+      <span>My Cart</span>
+      <button aria-label="Close cart" style="background:none;border:none;font-size:20px;cursor:pointer;" onclick="closeModal('cartDrawer')">✕</button>
+    </div>
+    <div id="drawerEta" class="drawer-eta">⏱ Delivery in 12 minutes</div>
+    <div class="drawer-body">
+      <div id="drawerNudge" class="nudge-box" style="display:none;"></div>
+      <div id="drawerItems" class="drawer-card"></div>
+      <div id="drawerBill" class="drawer-card"></div>
+    </div>
+    <div class="drawer-foot">
+      <button class="continue-btn" onclick="checkoutDemo()">Proceed to Checkout</button>
+    </div>
+  </dialog>
+
+  <script>
+    let currentPostal = "400001";
+    let storefrontData = null;
+    let allProducts = [];
+    const cart = {}; // variant_id -> { item, qty }
+    let loggedInPhone = null;
+
+    const IMAGE_MAP = {
+      "jameson-irish-whiskey-750": "/static/images/prod_whiskey.jpg",
+      "marlboro-gold-pack-20": "/static/images/prod_cigarettes.jpg",
+      "cohiba-robusto-single-cigar": "/static/images/prod_cigar.jpg",
+      "golden-virginia-rolling-pouch": "/static/images/prod_rolling.svg",
+      "parody-desi-ganja-oregano-prank": "/static/images/prod_prank_ganja.svg",
+      "parody-royal-afeem-tea-resin-prank": "/static/images/prod_prank_afeem.svg",
+      "schweppes-tonic-6pack": "/static/images/prod_tonic.svg",
+    };
+
+    function getImageForProduct(slug, regulatedClass, isParody) {
+      if (IMAGE_MAP[slug]) return IMAGE_MAP[slug];
+      if (isParody) return "/static/images/prod_prank_ganja.svg";
+      if (regulatedClass === "alcohol") return "/static/images/prod_whiskey.jpg";
+      if (regulatedClass === "cigarettes") return "/static/images/prod_cigarettes.jpg";
+      if (regulatedClass === "cigars") return "/static/images/prod_cigar.jpg";
+      if (regulatedClass === "tobacco") return "/static/images/prod_rolling.svg";
+      return "/static/images/prod_tonic.svg";
     }
 
-    async function loadStorefront() {
-      const postal = document.getElementById("postalInput").value || "400001";
-      const res = await fetch(`/api/v1/storefront/home?postal_code=${encodeURIComponent(postal)}`);
-      const data = await res.json();
+    // Modern Web Guidance: light-dismiss fallback for browsers without closedBy
+    document.querySelectorAll("dialog").forEach((dlg) => {
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        dlg.addEventListener("click", (ev) => {
+          if (ev.target !== dlg) return;
+          const r = dlg.getBoundingClientRect();
+          if (r.top <= ev.clientY && ev.clientY <= r.top + r.height && r.left <= ev.clientX && ev.clientX <= r.left + r.width) return;
+          dlg.close();
+        });
+      }
+    });
 
-      document.getElementById("etaPill").textContent = data.eta.eta_label;
-      document.getElementById("banners").innerHTML = data.banners.map(b => `
-        <div class="banner" style="background:${b.theme_color}">
-          <span class="badge">${b.badge}</span>
+    function openModal(id) { document.getElementById(id).showModal(); }
+    function closeModal(id) { document.getElementById(id).close(); }
+
+    function setPostal(code) {
+      currentPostal = (code || "400001").trim();
+      closeModal("locationDialog");
+      loadStorefront();
+    }
+
+    function completeDemoLogin() {
+      const phone = document.getElementById("phoneInput").value.trim() || "9876543210";
+      loggedInPhone = "+91 " + phone;
+      document.getElementById("loginNavBtn").textContent = "Account (" + phone.slice(-4) + ") ✓";
+      closeModal("loginDialog");
+    }
+
+    function showHomeView() {
+      document.getElementById("homeView").style.display = "block";
+      document.getElementById("splitView").classList.remove("active");
+    }
+
+    function openCategorySplit(slug) {
+      if (!storefrontData) return;
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("splitView").classList.add("active");
+
+      const cats = storefrontData.categories;
+      const activeCat = cats.find((c) => c.slug === slug) || cats[0];
+      document.getElementById("splitTitle").textContent = activeCat ? activeCat.name : "All Products";
+
+      document.getElementById("splitSidebar").innerHTML = cats.map((c) => `
+        <button class="side-cat ${activeCat && c.id === activeCat.id ? "active" : ""}" onclick="openCategorySplit('${c.slug}')">
+          <img src="${getImageForProduct("", c.regulated_class, c.is_parody)}" alt="${c.name}" loading="lazy" />
+          <span>${c.name}</span>
+        </button>
+      `).join("");
+
+      const filtered = activeCat
+        ? allProducts.filter((p) => {
+            if (activeCat.is_parody) return p.is_parody;
+            return p.regulated_class === activeCat.regulated_class && !p.is_parody;
+          })
+        : allProducts;
+      document.getElementById("splitGrid").innerHTML = (filtered.length ? filtered : allProducts).map(renderProductCard).join("");
+    }
+
+    function renderProductCard(item) {
+      const img = getImageForProduct(item.slug, item.regulated_class, item.is_parody);
+      const qty = cart[item.variant_id]?.qty || 0;
+      const priceStr = item.price_minor ? `₹${(item.price_minor / 100).toFixed(0)}` : "₹--";
+      const etaMins = storefrontData?.eta?.eta_minutes || 12;
+
+      return `
+        <article class="product-card" title="${item.parody_disclaimer || ""}">
           <div>
-            <div style="font-weight:800;font-size:17px;margin-top:8px;">${b.title}</div>
-            <div style="font-size:12px;opacity:0.9;margin-top:4px;">${b.subtitle}</div>
+            <div class="prod-img-wrap">
+              ${item.is_parody ? '<span class="prank-ribbon">PRANK</span>' : ""}
+              ${item.min_age_required > 0 ? `<span class="age-ribbon">${item.min_age_required}+</span>` : ""}
+              <img src="${img}" alt="${item.name}" loading="lazy" decoding="async" />
+            </div>
+            <div class="eta-chip">⏱ ${etaMins} MINS</div>
+            <div class="prod-title">${item.name}</div>
+            <div class="prod-unit">${item.variant_name}</div>
+          </div>
+          <div class="prod-foot">
+            <div class="prod-price">${priceStr}</div>
+            ${
+              qty > 0
+                ? `<div class="stepper">
+                    <button onclick="updateQty('${item.variant_id}', -1)">−</button>
+                    <span>${qty}</span>
+                    <button onclick="updateQty('${item.variant_id}', 1)">+</button>
+                  </div>`
+                : `<button class="add-btn" onclick="updateQty('${item.variant_id}', 1)">ADD</button>`
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    function updateQty(variantId, delta) {
+      const item = allProducts.find((p) => p.variant_id === variantId);
+      if (!item) return;
+      const next = (cart[variantId]?.qty || 0) + delta;
+      if (next <= 0) delete cart[variantId];
+      else cart[variantId] = { item, qty: next };
+      refreshUI();
+    }
+
+    function refreshUI() {
+      renderSections(storefrontData.sections);
+      if (document.getElementById("splitView").classList.contains("active")) {
+        const activeBtn = document.querySelector(".side-cat.active span");
+        if (activeBtn) {
+          const cat = storefrontData.categories.find((c) => c.name === activeBtn.textContent);
+          if (cat) openCategorySplit(cat.slug);
+        }
+      }
+      updateCartButtonAndDrawer();
+    }
+
+    async function updateCartButtonAndDrawer() {
+      const entries = Object.values(cart);
+      const count = entries.reduce((s, e) => s + e.qty, 0);
+      const subtotal = entries.reduce((s, e) => s + (e.item.price_minor || 0) * e.qty, 0);
+      const btn = document.getElementById("cartNavBtn");
+      const label = document.getElementById("cartNavLabel");
+
+      if (count === 0) {
+        btn.classList.remove("active");
+        label.textContent = "My Cart";
+        document.getElementById("drawerItems").innerHTML = "<p style='margin:0;color:#666;'>Your cart is empty.</p>";
+        document.getElementById("drawerBill").innerHTML = "";
+        document.getElementById("drawerNudge").style.display = "none";
+        return;
+      }
+
+      btn.classList.add("active");
+      const qRes = await fetch(`/api/v1/catalog/fees/quote?subtotal_minor=${subtotal}&postal_code=${encodeURIComponent(currentPostal)}`);
+      const quote = await qRes.json();
+      const grandTotal = subtotal + quote.total_fees_minor;
+      label.innerHTML = `${count} item${count > 1 ? "s" : ""}<br/>₹${(grandTotal / 100).toFixed(0)}`;
+
+      document.getElementById("drawerItems").innerHTML = entries.map(({ item, qty }) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">${item.name}</div>
+            <div style="font-size:11px;color:#666;">${item.variant_name} • ₹${((item.price_minor || 0) / 100).toFixed(0)}</div>
+          </div>
+          <div class="stepper">
+            <button onclick="updateQty('${item.variant_id}', -1)">−</button>
+            <span>${qty}</span>
+            <button onclick="updateQty('${item.variant_id}', 1)">+</button>
           </div>
         </div>
       `).join("");
 
-      document.getElementById("sections").innerHTML = data.sections.map(sec => `
-        <div class="section-title">${sec.title}</div>
-        <div class="section-sub">${sec.subtitle}</div>
-        <div class="grid">
-          ${sec.items.map(item => `
-            <div class="card">
-              <div>
-                ${item.is_parody ? '<div class="tag tag-prank">PRANK EDITION</div>' : (item.min_age_required > 0 ? `<div class="tag tag-age">${item.min_age_required}+ KYC</div>` : '')}
-                <h4>${item.name}</h4>
-                <div class="meta">${item.variant_name} • ${item.in_stock ? 'In Stock' : 'Out of Stock'}</div>
-                ${item.parody_disclaimer ? `<div class="disclaimer">${item.parody_disclaimer}</div>` : ''}
-              </div>
-              <div class="card-foot">
-                <div class="price">₹${item.price_minor ? (item.price_minor / 100).toFixed(0) : '--'}</div>
-                <button class="add-btn" onclick='addToCart(${item.price_minor || 0}, ${JSON.stringify(item.name)})'>ADD</button>
-              </div>
-            </div>
-          `).join("")}
+      if (quote.nudge_message) {
+        const n = document.getElementById("drawerNudge");
+        n.style.display = "block";
+        n.textContent = quote.nudge_message;
+      }
+
+      document.getElementById("drawerBill").innerHTML = `
+        <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Bill details</div>
+        <div class="bill-row"><span>Items total</span><span>₹${(subtotal / 100).toFixed(0)}</span></div>
+        <div class="bill-row"><span>Delivery charge</span><span>₹${(quote.effective_delivery_fee_minor / 100).toFixed(0)}</span></div>
+        <div class="bill-row"><span>Handling charge</span><span>₹${(quote.handling_fee_minor / 100).toFixed(0)}</span></div>
+        ${quote.small_cart_fee_minor ? `<div class="bill-row"><span>Small cart fee</span><span>₹${(quote.small_cart_fee_minor / 100).toFixed(0)}</span></div>` : ""}
+        ${quote.surge_fee_minor ? `<div class="bill-row"><span>${quote.surge_reason || "Surge fee"}</span><span>₹${(quote.surge_fee_minor / 100).toFixed(0)}</span></div>` : ""}
+        <div class="bill-row total"><span>Grand total</span><span>₹${(grandTotal / 100).toFixed(0)}</span></div>
+      `;
+    }
+
+    function openCartDrawer() {
+      updateCartButtonAndDrawer();
+      openModal("cartDrawer");
+    }
+
+    function checkoutDemo() {
+      if (!Object.keys(cart).length) return;
+      if (!loggedInPhone) {
+        closeModal("cartDrawer");
+        openModal("loginDialog");
+        return;
+      }
+      alert("Order confirmed! Dark store is packing your items for 12-minute delivery.");
+      Object.keys(cart).forEach((k) => delete cart[k]);
+      closeModal("cartDrawer");
+      refreshUI();
+    }
+
+    function renderSections(sections) {
+      document.getElementById("homeSections").innerHTML = sections.map((sec) => `
+        <div class="section-head">
+          <h2>${sec.title}</h2>
+          <button class="see-all" onclick="openCategorySplit('${sec.key === "parody_prank_lab" ? "parody-novelty-lab" : "spirits-whiskey"}')">see all</button>
         </div>
+        <div class="product-row">${sec.items.slice(0, 6).map(renderProductCard).join("")}</div>
       `).join("");
+    }
+
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        renderSections(storefrontData.sections);
+        return;
+      }
+      const matches = allProducts.filter((p) =>
+        p.name.toLowerCase().includes(q) || (p.brand && p.brand.toLowerCase().includes(q))
+      );
+      showHomeView();
+      document.getElementById("homeSections").innerHTML = `
+        <div class="section-head"><h2>Search results for "${query}"</h2></div>
+        <div class="product-row">${matches.map(renderProductCard).join("") || "<p>No products found.</p>"}</div>
+      `;
+    }
+
+    async function loadStorefront() {
+      const res = await fetch(`/api/v1/storefront/home?postal_code=${encodeURIComponent(currentPostal)}`);
+      storefrontData = await res.json();
+      allProducts = storefrontData.sections.flatMap((s) => s.items);
+
+      document.getElementById("navEta").textContent = storefrontData.eta.serviceable
+        ? `Delivery in ${storefrontData.eta.eta_minutes} minutes`
+        : "Not serviceable";
+      document.getElementById("navAddr").textContent = `${storefrontData.eta.dark_store_name || "Unknown"}, ${currentPostal} ▾`;
+      document.getElementById("drawerEta").textContent = `⏱ ${storefrontData.eta.eta_label}`;
+
+      document.getElementById("categoryTiles").innerHTML = storefrontData.categories.map((c) => `
+        <button class="cat-tile" onclick="openCategorySplit('${c.slug}')">
+          <div class="cat-tile-box">
+            <img src="${getImageForProduct("", c.regulated_class, c.is_parody)}" alt="${c.name}" loading="lazy" />
+          </div>
+          <span>${c.name}</span>
+        </button>
+      `).join("");
+
+      renderSections(storefrontData.sections);
     }
 
     loadStorefront();

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <rect width="240" height="240" fill="#fff"/>
+  <rect x="46" y="44" width="108" height="148" rx="14" fill="#166534"/>
+  <rect x="46" y="44" width="108" height="44" rx="14" fill="#15803d"/>
+  <rect x="60" y="96" width="80" height="46" rx="6" fill="#fef3c7"/>
+  <text x="100" y="116" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="11" fill="#14532d">GOLDEN</text>
+  <text x="100" y="131" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="9" fill="#92400e">ROLLING 50G</text>
+  <rect x="134" y="128" width="66" height="42" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text x="167" y="153" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="10" fill="#78350f">PAPERS</text>
+</svg>

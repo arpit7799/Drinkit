@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <rect width="240" height="240" fill="#fff"/>
+  <rect x="76" y="34" width="88" height="22" rx="6" fill="#a855f7"/>
+  <rect x="66" y="54" width="108" height="148" rx="18" fill="#f3e8ff" stroke="#9333ea" stroke-width="3"/>
+  <path d="M74 128 Q120 108 166 128 L166 184 Q120 198 74 184 Z" fill="#22c55e" opacity="0.85"/>
+  <circle cx="96" cy="146" r="6" fill="#15803d"/><circle cx="122" cy="138" r="7" fill="#166534"/><circle cx="144" cy="152" r="5" fill="#15803d"/>
+  <rect x="74" y="84" width="92" height="50" rx="8" fill="#ffffff" stroke="#7e22ce" stroke-width="2"/>
+  <text x="120" y="103" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="11" fill="#6b21a8">PRANK LABS</text>
+  <text x="120" y="118" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="9" fill="#15803d">100% OREGANO</text>
+  <text x="120" y="129" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="8" fill="#dc2626">GAG JAR 25G</text>
+</svg>

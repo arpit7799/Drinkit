@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <rect width="240" height="240" fill="#fff"/>
+  <rect x="64" y="48" width="112" height="22" rx="8" fill="#eab308"/>
+  <rect x="58" y="66" width="124" height="132" rx="14" fill="#18181b" stroke="#ca8a04" stroke-width="3"/>
+  <rect x="72" y="92" width="96" height="72" rx="10" fill="#27272a" stroke="#facc15" stroke-width="2"/>
+  <text x="120" y="114" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="11" fill="#facc15">PRANK LABS</text>
+  <text x="120" y="131" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#ffffff">ASSAM TEA</text>
+  <text x="120" y="146" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="9" fill="#a1a1aa">EXTRACT 15G</text>
+</svg>
