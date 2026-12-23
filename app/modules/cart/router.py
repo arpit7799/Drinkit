@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -13,6 +13,7 @@ from app.modules.cart.schemas import (
     CartItemCreateRequest,
     CartItemResponse,
     CartItemUpdateRequest,
+    CartQuoteResponse,
     CartResponse,
 )
 from app.modules.cart.service import (
@@ -21,6 +22,7 @@ from app.modules.cart.service import (
     remove_cart_item,
     update_cart_item,
 )
+from app.modules.pricing.fees import calculate_cart_fee_quote
 
 router = APIRouter(prefix="/cart", tags=["cart"])
 
@@ -55,6 +57,31 @@ async def get_current_cart(
 
     cart = await get_or_create_cart(session, user_id=current_user.id)
     return _cart_response(cart)
+
+
+@router.get("/quote", response_model=CartQuoteResponse)
+async def get_current_cart_quote(
+    postal_code: str | None = Query(default=None, min_length=3, max_length=20),
+    is_rain_surge: bool = Query(default=False),
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db),
+) -> CartQuoteResponse:
+    """Return active cart with dynamic delivery, handling, surge fees, and VIP nudges."""
+
+    cart = await get_or_create_cart(session, user_id=current_user.id)
+    cart_resp = _cart_response(cart)
+    fees = await calculate_cart_fee_quote(
+        session,
+        customer_id=current_user.id,
+        subtotal_minor=cart_resp.subtotal_minor,
+        postal_code=postal_code,
+        is_rain_surge=is_rain_surge,
+    )
+    return CartQuoteResponse(
+        cart=cart_resp,
+        fees=fees,
+        estimated_total_before_tax_minor=cart_resp.subtotal_minor + fees.total_fees_minor,
+    )
 
 
 @router.post("/items", response_model=CartResponse)

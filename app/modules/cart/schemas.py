@@ -2,6 +2,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.modules.pricing.fees import FeeQuote
+
 
 class CartItemCreateRequest(BaseModel):
     variant_id: UUID
@@ -28,3 +30,9 @@ class CartResponse(BaseModel):
     status: str
     items: list[CartItemResponse]
     subtotal_minor: int
+
+
+class CartQuoteResponse(BaseModel):
+    cart: CartResponse
+    fees: FeeQuote
+    estimated_total_before_tax_minor: int
