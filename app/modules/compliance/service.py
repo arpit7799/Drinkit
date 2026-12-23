@@ -17,8 +17,11 @@ from app.core.exceptions import (
     DryDayRestriction,
     InvalidHandoverOTP,
     KYCRequiredForAlcohol,
+    KYCRequiredForRegulatedItem,
     UnderageAlcoholPurchase,
+    UnderageRegulatedPurchase,
 )
+from app.models.catalog import Product, RegulatedClass
 from app.models.compliance import (
     CustomerKYC,
     DeliveryComplianceLog,
@@ -175,6 +178,59 @@ async def verify_alcohol_compliance(
             raise AlcoholVolumeExceeded()
 
     return True
+
+
+async def verify_regulated_items_compliance(
+    session: AsyncSession,
+    *,
+    customer_id: UUID,
+    state_code: str,
+    products: list[Product],
+    total_litres: Decimal = Decimal("0.0"),
+    order_time: datetime | None = None,
+) -> bool:
+    """Enforce age-gate and regulatory compliance across alcohol, tobacco, and parody items.
+
+    Returns True if any regulated item requires doorstep compliance handover OTP, False otherwise.
+    """
+    has_alcohol = any(
+        p.is_alcoholic or p.regulated_class == RegulatedClass.ALCOHOL.value for p in products
+    )
+    if has_alcohol:
+        await verify_alcohol_compliance(
+            session,
+            customer_id=customer_id,
+            state_code=state_code,
+            has_alcohol=True,
+            total_litres=total_litres,
+            order_time=order_time,
+        )
+
+    regulated_non_alcohol = [
+        p
+        for p in products
+        if not (p.is_alcoholic or p.regulated_class == RegulatedClass.ALCOHOL.value)
+        and (
+            p.min_age_required > 0
+            or p.regulated_class
+            in (
+                RegulatedClass.TOBACCO.value,
+                RegulatedClass.CIGARETTES.value,
+                RegulatedClass.CIGARS.value,
+                RegulatedClass.PARODY_NOVELTY.value,
+            )
+        )
+    ]
+
+    if regulated_non_alcohol:
+        required_age = max(max(p.min_age_required, 18) for p in regulated_non_alcohol)
+        kyc = await get_customer_kyc(session, customer_id)
+        if kyc is None or kyc.status != KYCStatus.VERIFIED:
+            raise KYCRequiredForRegulatedItem()
+        if kyc.verified_age < required_age:
+            raise UnderageRegulatedPurchase()
+
+    return bool(has_alcohol or regulated_non_alcohol)
 
 
 async def create_delivery_compliance_log(

@@ -37,6 +37,11 @@ def _product_response(product: Product) -> ProductResponse:
         description=product.description,
         is_alcoholic=product.is_alcoholic,
         abv_percent=product.abv_percent,
+        regulated_class=product.regulated_class,
+        min_age_required=product.min_age_required,
+        nicotine_mg=product.nicotine_mg,
+        is_parody=product.is_parody,
+        parody_disclaimer=product.parody_disclaimer,
         is_active=product.is_active,
         categories=[_category_response(category) for category in categories],
         variants=[ProductVariantResponse.model_validate(variant) for variant in variants],
@@ -53,6 +58,8 @@ async def categories(session: AsyncSession = Depends(get_db)) -> Sequence[Catego
 @router.get("/products", response_model=ProductListResponse)
 async def products(
     category_slug: str | None = Query(default=None, min_length=1, max_length=140),
+    regulated_class: str | None = Query(default=None, min_length=1, max_length=32),
+    is_parody: bool | None = Query(default=None),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     session: AsyncSession = Depends(get_db),
@@ -62,6 +69,8 @@ async def products(
     results, total = await list_active_products(
         session,
         category_slug=category_slug,
+        regulated_class=regulated_class,
+        is_parody=is_parody,
         limit=limit,
         offset=offset,
     )

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
+from enum import StrEnum
 from uuid import UUID
 
 from sqlalchemy import (
@@ -21,6 +22,18 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import BaseModel
+
+
+class RegulatedClass(StrEnum):
+    """Regulatory classification for catalog categories and products."""
+
+    STANDARD = "standard"
+    ALCOHOL = "alcohol"
+    TOBACCO = "tobacco"
+    CIGARETTES = "cigarettes"
+    CIGARS = "cigars"
+    PARODY_NOVELTY = "parody_novelty"
+
 
 product_categories = Table(
     "product_categories",
@@ -48,6 +61,16 @@ class Category(BaseModel):
         CheckConstraint("length(btrim(name)) > 0", name="name_not_blank"),
         CheckConstraint("length(btrim(slug)) > 0", name="slug_not_blank"),
         CheckConstraint("sort_order >= 0", name="sort_order_non_negative"),
+        CheckConstraint(
+            "regulated_class IN ("
+            "'standard', 'alcohol', 'tobacco', 'cigarettes', 'cigars', 'parody_novelty'"
+            ")",
+            name="category_regulated_class_valid",
+        ),
+        CheckConstraint(
+            "min_age_required >= 0 AND min_age_required <= 30",
+            name="category_min_age_valid",
+        ),
         Index("uq_categories_slug_ci", text("lower(slug)"), unique=True),
         Index("ix_categories_parent_active_sort", "parent_id", "is_active", "sort_order"),
     )
@@ -59,6 +82,18 @@ class Category(BaseModel):
         Uuid(as_uuid=True),
         ForeignKey("categories.id", ondelete="SET NULL"),
         nullable=True,
+    )
+    regulated_class: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default=RegulatedClass.STANDARD.value,
+        server_default=text("'standard'"),
+    )
+    min_age_required: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    is_parody: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
     )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
@@ -80,6 +115,20 @@ class Product(BaseModel):
             "(is_alcoholic = true AND abv_percent IS NOT NULL)",
             name="alcohol_attributes_consistent",
         ),
+        CheckConstraint(
+            "regulated_class IN ("
+            "'standard', 'alcohol', 'tobacco', 'cigarettes', 'cigars', 'parody_novelty'"
+            ")",
+            name="product_regulated_class_valid",
+        ),
+        CheckConstraint(
+            "min_age_required >= 0 AND min_age_required <= 30",
+            name="product_min_age_valid",
+        ),
+        CheckConstraint(
+            "nicotine_mg IS NULL OR nicotine_mg >= 0",
+            name="nicotine_mg_non_negative",
+        ),
         Index("uq_products_slug_ci", text("lower(slug)"), unique=True),
     )
 
@@ -91,6 +140,20 @@ class Product(BaseModel):
         Boolean, nullable=False, server_default=text("false")
     )
     abv_percent: Mapped[Decimal | None] = mapped_column(Numeric(5, 2), nullable=True)
+    regulated_class: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default=RegulatedClass.STANDARD.value,
+        server_default=text("'standard'"),
+    )
+    min_age_required: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    nicotine_mg: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
+    is_parody: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    parody_disclaimer: Mapped[str | None] = mapped_column(String(500), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
     categories: Mapped[list[Category]] = relationship(
         secondary=product_categories,

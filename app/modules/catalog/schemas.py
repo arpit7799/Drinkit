@@ -13,6 +13,9 @@ class CategoryResponse(BaseModel):
     name: str
     slug: str
     parent_id: UUID | None
+    regulated_class: str = "standard"
+    min_age_required: int = 0
+    is_parody: bool = False
     is_active: bool
     sort_order: int
 
@@ -38,6 +41,11 @@ class ProductResponse(BaseModel):
     description: str | None
     is_alcoholic: bool
     abv_percent: Decimal | None
+    regulated_class: str = "standard"
+    min_age_required: int = 0
+    nicotine_mg: Decimal | None = None
+    is_parody: bool = False
+    parody_disclaimer: str | None = None
     is_active: bool
     categories: list[CategoryResponse]
     variants: list[ProductVariantResponse]

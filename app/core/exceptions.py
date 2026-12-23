@@ -271,6 +271,18 @@ class UnderageAlcoholPurchase(AppError):
     message = "You do not meet the minimum legal drinking age for the delivery jurisdiction."
 
 
+class KYCRequiredForRegulatedItem(AppError):
+    status_code = 403
+    code = "kyc_required_for_regulated_item"
+    message = "Government ID / Age verification is required to purchase age-restricted items."
+
+
+class UnderageRegulatedPurchase(AppError):
+    status_code = 403
+    code = "underage_regulated_purchase"
+    message = "You do not meet the minimum age requirement for one or more items in your order."
+
+
 class DryDayRestriction(AppError):
     status_code = 403
     code = "dry_day_restriction"

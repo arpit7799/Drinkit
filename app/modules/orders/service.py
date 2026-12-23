@@ -34,7 +34,7 @@ from app.modules.cart.service import (
 )
 from app.modules.compliance.service import (
     create_delivery_compliance_log,
-    verify_alcohol_compliance,
+    verify_regulated_items_compliance,
 )
 from app.modules.memberships.service import (
     evaluate_membership_order_benefits,
@@ -100,22 +100,21 @@ async def create_order_from_cart(
         # Freeze line prices and build order lines
         order_lines = await _build_order_lines(session, cart, location)
 
-        # Check alcohol compliance (KYC, legal drinking age, operating hours, dry days)
+        # Check regulated items compliance (alcohol, tobacco, cigarettes, cigars, parody items)
         variant_ids = [line.variant_id for line in order_lines]
         variants_res = await session.scalars(
             select(ProductVariant)
             .options(selectinload(ProductVariant.product))
             .where(ProductVariant.id.in_(variant_ids))
         )
-        has_alcohol = any(v.product.is_alcoholic for v in variants_res.all())
-        if has_alcohol:
-            state_code = address.state[:2].upper() if address.state else "MH"
-            await verify_alcohol_compliance(
-                session,
-                customer_id=user_id,
-                state_code=state_code,
-                has_alcohol=True,
-            )
+        order_products = [v.product for v in variants_res.all()]
+        state_code = address.state[:2].upper() if address.state else "MH"
+        requires_compliance_handover = await verify_regulated_items_compliance(
+            session,
+            customer_id=user_id,
+            state_code=state_code,
+            products=order_products,
+        )
 
         # Compute subtotal
         subtotal_minor = sum(line.line_total_minor for line in order_lines)
@@ -189,8 +188,8 @@ async def create_order_from_cart(
         session.add(order)
         await session.flush()
 
-        # Initialize delivery compliance log for alcohol orders
-        if has_alcohol:
+        # Initialize delivery compliance log for alcohol / regulated orders
+        if requires_compliance_handover:
             await create_delivery_compliance_log(
                 session,
                 order_id=order.id,

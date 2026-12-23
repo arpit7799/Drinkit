@@ -24,6 +24,8 @@ async def list_active_products(
     session: AsyncSession,
     *,
     category_slug: str | None,
+    regulated_class: str | None = None,
+    is_parody: bool | None = None,
     limit: int,
     offset: int,
 ) -> tuple[Sequence[Product], int]:
@@ -35,6 +37,10 @@ async def list_active_products(
         .where(ProductVariant.product_id == Product.id, ProductVariant.is_active)
         .exists(),
     ]
+    if regulated_class is not None:
+        conditions.append(Product.regulated_class == regulated_class.strip().lower())
+    if is_parody is not None:
+        conditions.append(Product.is_parody.is_(is_parody))
     if category_slug is not None:
         conditions.append(
             select(product_categories.c.product_id)
