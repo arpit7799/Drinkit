@@ -2,9 +2,10 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -37,3 +38,10 @@ async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
         content={"error": {"code": exc.code, "message": exc.message}},
         headers=exc.headers,
     )
+
+
+@app.get("/storefront", include_in_schema=False)
+async def storefront_demo_page() -> FileResponse:
+    """Serve the Blinkit-inspired prank storefront web UI."""
+    static_file = Path(__file__).resolve().parent / "static" / "storefront.html"
+    return FileResponse(static_file)

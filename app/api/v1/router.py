@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.api.v1.health import router as health_router
 from app.modules.addresses.router import router as addresses_router
+from app.modules.admin.router import router as admin_router
 from app.modules.auth.router import router as auth_router
 from app.modules.cart.router import router as cart_router
 from app.modules.catalog.router import router as catalog_router
@@ -36,6 +37,7 @@ api_router.include_router(party_router)
 api_router.include_router(memberships_router)
 api_router.include_router(support_router)
 api_router.include_router(notifications_router)
+api_router.include_router(admin_router)
 api_router.include_router(tracking_router)
 api_router.include_router(promotions_router)
 api_router.include_router(compliance_router)

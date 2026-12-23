@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drinkit — 10-Min Adult & Prank Drop</title>
+  <style>
+    :root {
+      --blink-yellow: #f8cb46;
+      --blink-green: #0c831f;
+      --bg: #f7f7f9;
+      --card: #ffffff;
+      --text: #1c1c1c;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: #fff; border-bottom: 1px solid #e5e7eb;
+      padding: 12px 24px; display: flex; align-items: center; gap: 20px; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo { font-weight: 900; font-size: 24px; color: var(--blink-green); letter-spacing: -0.5px; }
+    .logo span { color: var(--blink-yellow); background: #111; padding: 2px 6px; border-radius: 6px; }
+    .eta-pill {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: var(--blink-green);
+      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    }
+    .search-box { flex: 1; max-width: 480px; }
+    .search-box input {
+      width: 100%; padding: 10px 14px; border-radius: 10px;
+      border: 1px solid #d1d5db; background: #f9fafb; font-size: 14px;
+    }
+    .cart-btn {
+      background: var(--blink-green); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .banners { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .banner {
+      border-radius: 16px; padding: 18px; color: #fff;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 120px;
+    }
+    .badge {
+      display: inline-block; background: rgba(255,255,255,0.22);
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; width: fit-content;
+    }
+    .section-title { font-size: 20px; font-weight: 800; margin: 22px 0 4px; }
+    .section-sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid #e5e7eb; border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; width: fit-content; margin-bottom: 6px; }
+    .tag-prank { background: #ede9fe; color: #6d28d9; }
+    .tag-age { background: #fef3c7; color: #b45309; }
+    .card h4 { margin: 4px 0; font-size: 15px; }
+    .card .meta { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .disclaimer { font-size: 11px; color: #6d28d9; background: #f5f3ff; padding: 6px; border-radius: 6px; margin-bottom: 8px; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .price { font-weight: 800; font-size: 15px; }
+    .add-btn {
+      border: 1px solid var(--blink-green); color: var(--blink-green); background: #f0fdf4;
+      padding: 6px 14px; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: flex; align-items: center; justify-content: center; z-index: 50;
+    }
+    .modal {
+      background: #fff; border-radius: 18px; padding: 26px; max-width: 440px; text-align: center;
+    }
+    .modal button {
+      background: var(--blink-green); color: #fff; border: none;
+      padding: 12px 22px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="ageGate" class="modal-backdrop">
+    <div class="modal">
+      <h2>21+ Adult &amp; Prank Storefront</h2>
+      <p style="color:#4b5563;font-size:14px;">
+        Drinkit is a Blinkit-style quick-commerce demo featuring age-restricted adult categories and clearly labeled <strong>100% Parody / Prank</strong> novelty items.
+      </p>
+      <button onclick="document.getElementById('ageGate').style.display='none'">
+        I am 21+ &amp; Understand This Is a Prank Demo
+      </button>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="logo">drink<span>it</span></div>
+      <div id="etaPill" class="eta-pill">Checking 10-min ETA...</div>
+    </div>
+    <div class="search-box">
+      <input id="postalInput" type="text" value="400001" placeholder="Enter postal code (e.g. 400001)" onchange="loadStorefront()" />
+    </div>
+    <button id="cartBtn" class="cart-btn" onclick="alert(cartSummaryText)">Cart (0) • ₹0</button>
+  </header>
+
+  <main>
+    <div id="banners" class="banners"></div>
+    <div id="sections"></div>
+  </main>
+
+  <script>
+    let cartSubtotal = 0;
+    let cartCount = 0;
+    let cartSummaryText = "Cart is empty";
+
+    async function addToCart(priceMinor, name) {
+      cartCount += 1;
+      cartSubtotal += (priceMinor || 0);
+      const postal = document.getElementById("postalInput").value || "400001";
+      const res = await fetch(`/api/v1/catalog/fees/quote?subtotal_minor=${cartSubtotal}&postal_code=${encodeURIComponent(postal)}`);
+      const quote = await res.json();
+      const totalInr = ((cartSubtotal + quote.total_fees_minor) / 100).toFixed(0);
+      document.getElementById("cartBtn").textContent = `Cart (${cartCount}) • ₹${totalInr}`;
+      cartSummaryText = `Added ${name}\nSubtotal: ₹${(cartSubtotal/100).toFixed(0)}\nFees: ₹${(quote.total_fees_minor/100).toFixed(0)}\n${quote.nudge_message || ""}`;
+    }
+
+    async function loadStorefront() {
+      const postal = document.getElementById("postalInput").value || "400001";
+      const res = await fetch(`/api/v1/storefront/home?postal_code=${encodeURIComponent(postal)}`);
+      const data = await res.json();
+
+      document.getElementById("etaPill").textContent = data.eta.eta_label;
+      document.getElementById("banners").innerHTML = data.banners.map(b => `
+        <div class="banner" style="background:${b.theme_color}">
+          <span class="badge">${b.badge}</span>
+          <div>
+            <div style="font-weight:800;font-size:17px;margin-top:8px;">${b.title}</div>
+            <div style="font-size:12px;opacity:0.9;margin-top:4px;">${b.subtitle}</div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("sections").innerHTML = data.sections.map(sec => `
+        <div class="section-title">${sec.title}</div>
+        <div class="section-sub">${sec.subtitle}</div>
+        <div class="grid">
+          ${sec.items.map(item => `
+            <div class="card">
+              <div>
+                ${item.is_parody ? '<div class="tag tag-prank">PRANK EDITION</div>' : (item.min_age_required > 0 ? `<div class="tag tag-age">${item.min_age_required}+ KYC</div>` : '')}
+                <h4>${item.name}</h4>
+                <div class="meta">${item.variant_name} • ${item.in_stock ? 'In Stock' : 'Out of Stock'}</div>
+                ${item.parody_disclaimer ? `<div class="disclaimer">${item.parody_disclaimer}</div>` : ''}
+              </div>
+              <div class="card-foot">
+                <div class="price">₹${item.price_minor ? (item.price_minor / 100).toFixed(0) : '--'}</div>
+                <button class="add-btn" onclick='addToCart(${item.price_minor || 0}, ${JSON.stringify(item.name)})'>ADD</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    loadStorefront();
+  </script>
+</body>
+</html>

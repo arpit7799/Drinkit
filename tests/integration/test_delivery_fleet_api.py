@@ -8,12 +8,14 @@ from uuid import uuid4
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.core.database import AsyncSessionFactory, get_db
 from app.core.security import create_access_token, hash_refresh_token
 from app.main import app
 from app.models.auth import AuthSession
+from app.models.delivery import Courier, Delivery
 from app.modules.cart.service import add_cart_item, get_or_create_cart
 from app.modules.orders.service import create_order_from_cart
 from tests.integration.test_orders import _seed_user_address_variant_and_price
@@ -28,6 +30,10 @@ async def fleet_client(integration_engine: AsyncEngine) -> AsyncIterator[AsyncCl
             yield session
 
     app.dependency_overrides[get_db] = override_get_db
+    async with AsyncSessionFactory(bind=integration_engine) as session:
+        await session.execute(delete(Delivery))
+        await session.execute(delete(Courier))
+        await session.commit()
     try:
         async with AsyncClient(
             transport=ASGITransport(app=app),
@@ -36,6 +42,10 @@ async def fleet_client(integration_engine: AsyncEngine) -> AsyncIterator[AsyncCl
             yield client
     finally:
         app.dependency_overrides.clear()
+        async with AsyncSessionFactory(bind=integration_engine) as session:
+            await session.execute(delete(Delivery))
+            await session.execute(delete(Courier))
+            await session.commit()
 
 
 @pytest.mark.asyncio
