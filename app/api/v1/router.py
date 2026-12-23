@@ -10,6 +10,7 @@ from app.modules.catalog.router import router as catalog_router
 from app.modules.compliance.router import router as compliance_router
 from app.modules.delivery.router import router as delivery_router
 from app.modules.memberships.router import router as memberships_router
+from app.modules.notifications.router import router as notifications_router
 from app.modules.orders.router import router as orders_router
 from app.modules.orders.websocket import router as tracking_router
 from app.modules.party.router import router as party_router
@@ -34,6 +35,7 @@ api_router.include_router(warehouse_router)
 api_router.include_router(party_router)
 api_router.include_router(memberships_router)
 api_router.include_router(support_router)
+api_router.include_router(notifications_router)
 api_router.include_router(tracking_router)
 api_router.include_router(promotions_router)
 api_router.include_router(compliance_router)

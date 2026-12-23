@@ -22,6 +22,7 @@ from app.models.membership import (
     MembershipBenefitLog,
     MembershipPlan,
 )
+from app.models.notification import NotificationLog
 from app.models.orders import Order, OrderLine
 from app.models.outbox_event import OutboxEvent
 from app.models.party import (
@@ -64,6 +65,7 @@ async def integration_engine() -> AsyncEngine:
     yield engine
 
     async with engine.begin() as connection:
+        await connection.execute(delete(NotificationLog))
         await connection.execute(delete(OrderRating))
         await connection.execute(delete(SupportTicket))
         await connection.execute(delete(MembershipBenefitLog))

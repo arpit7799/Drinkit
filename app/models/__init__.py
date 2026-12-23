@@ -24,6 +24,7 @@ from app.models.membership import (
     MembershipBenefitLog,
     MembershipPlan,
 )
+from app.models.notification import NotificationLog
 from app.models.orders import Order, OrderLine
 from app.models.outbox_event import OutboxEvent
 from app.models.party import (
@@ -78,6 +79,7 @@ __all__ = [
     "LoyaltyTransactionType",
     "MembershipBenefitLog",
     "MembershipPlan",
+    "NotificationLog",
     "Order",
     "OrderFulfillmentTask",
     "OrderLine",
