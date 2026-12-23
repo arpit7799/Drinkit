@@ -18,7 +18,9 @@ import type {
 export function App() {
   const [postalCode, setPostalCode] = useState("400001");
   const [storefront, setStorefront] = useState<StorefrontHomeResponse | null>(null);
-  const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(null);
+  const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(() =>
+    new URLSearchParams(window.location.search).get("category")
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<Record<string, CartEntry>>({});
   const [feeQuote, setFeeQuote] = useState<FeeQuote | null>(null);
@@ -31,6 +33,31 @@ export function App() {
   useEffect(() => {
     void fetchStorefrontHome(postalCode).then(setStorefront);
   }, [postalCode]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveCategorySlug(new URLSearchParams(window.location.search).get("category"));
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const openCategoryInNewTab = (slug: string) => {
+    const url = `${window.location.pathname}?category=${encodeURIComponent(slug)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const selectCategoryInCurrentTab = (slug: string) => {
+    setActiveCategorySlug(slug);
+    const url = `${window.location.pathname}?category=${encodeURIComponent(slug)}`;
+    window.history.pushState({ category: slug }, "", url);
+  };
+
+  const goBackHome = () => {
+    setActiveCategorySlug(null);
+    setSearchQuery("");
+    window.history.pushState({}, "", window.location.pathname);
+  };
 
   const allProducts = useMemo(
     () => storefront?.sections.flatMap((s) => s.items) ?? [],
@@ -102,10 +129,7 @@ export function App() {
           setSearchQuery(q);
           if (q.trim()) setActiveCategorySlug(null);
         }}
-        onLogoClick={() => {
-          setActiveCategorySlug(null);
-          setSearchQuery("");
-        }}
+        onLogoClick={goBackHome}
         onOpenLocation={() => setLocationOpen(true)}
         onOpenLogin={() => setLoginOpen(true)}
         onOpenCart={() => setCartOpen(true)}
@@ -143,19 +167,19 @@ export function App() {
             products={allProducts}
             etaMinutes={etaMinutes}
             cart={cart}
-            onSelectCategory={setActiveCategorySlug}
+            onSelectCategory={selectCategoryInCurrentTab}
             onUpdateQty={updateQty}
-            onBackHome={() => setActiveCategorySlug(null)}
+            onBackHome={goBackHome}
           />
         ) : (
           <>
-            <HeroAndPromos onSelectCategory={setActiveCategorySlug} />
+            <HeroAndPromos onSelectCategory={openCategoryInNewTab} />
 
             {storefront && (
               <>
                 <CategoryGrid
                   categories={storefront.categories}
-                  onSelectCategory={setActiveCategorySlug}
+                  onSelectCategory={openCategoryInNewTab}
                 />
 
                 {storefront.sections.map((sec) => (
@@ -165,7 +189,7 @@ export function App() {
                       <button
                         className="see-all"
                         onClick={() =>
-                          setActiveCategorySlug(
+                          openCategoryInNewTab(
                             sec.key === "parody_prank_lab"
                               ? "parody-novelty-lab"
                               : "spirits-whiskey"
