@@ -46,6 +46,7 @@ from app.models.promotions_tax import (
     TaxJurisdiction,
     TaxRate,
 )
+from app.models.support import OrderRating, SupportTicket
 from app.models.warehouse import FulfillmentTaskItem, OrderFulfillmentTask, WarehouseBin
 
 __all__ = [
@@ -80,6 +81,7 @@ __all__ = [
     "Order",
     "OrderFulfillmentTask",
     "OrderLine",
+    "OrderRating",
     "OutboxEvent",
     "PartyCartItem",
     "PartyPack",
@@ -91,6 +93,7 @@ __all__ = [
     "StateAlcoholRegulation",
     "StockAdjustment",
     "ShoppingCart",
+    "SupportTicket",
     "TaxCategory",
     "TaxJurisdiction",
     "TaxRate",

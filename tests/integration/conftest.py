@@ -39,6 +39,7 @@ from app.models.promotions_tax import (
     TaxJurisdiction,
     TaxRate,
 )
+from app.models.support import OrderRating, SupportTicket
 from app.models.warehouse import FulfillmentTaskItem, OrderFulfillmentTask, WarehouseBin
 
 
@@ -63,6 +64,8 @@ async def integration_engine() -> AsyncEngine:
     yield engine
 
     async with engine.begin() as connection:
+        await connection.execute(delete(OrderRating))
+        await connection.execute(delete(SupportTicket))
         await connection.execute(delete(MembershipBenefitLog))
         await connection.execute(delete(CustomerMembership))
         await connection.execute(delete(MembershipPlan))

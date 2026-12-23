@@ -18,6 +18,7 @@ from app.modules.pricing.router import router as pricing_router
 from app.modules.promotions.router import router as promotions_router
 from app.modules.search.router import router as search_router
 from app.modules.storefront.router import router as storefront_router
+from app.modules.support.router import router as support_router
 from app.modules.warehouse.router import router as warehouse_router
 
 api_router = APIRouter()
@@ -32,6 +33,7 @@ api_router.include_router(delivery_router)
 api_router.include_router(warehouse_router)
 api_router.include_router(party_router)
 api_router.include_router(memberships_router)
+api_router.include_router(support_router)
 api_router.include_router(tracking_router)
 api_router.include_router(promotions_router)
 api_router.include_router(compliance_router)
