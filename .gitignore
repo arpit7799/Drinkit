@@ -38,3 +38,7 @@ storage/
 
 # Alembic generated cache
 alembic/__pycache__/
+
+# Frontend dependencies & build
+frontend/node_modules/
+frontend/dist/
